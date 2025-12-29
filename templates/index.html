@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signal Visualizer - Digital Communication</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>📡 Signal Visualizer</h1>
+            <p class="subtitle">Digital Communication Signal Encoding Schemes</p>
+            <p class="reference">Based on Forouzan's Data Communication and Networking</p>
+        </header>
+
+        <!-- Main Content -->
+        <div class="content">
+            <!-- Input Section -->
+            <section class="input-section card">
+                <h2>Input Binary Data</h2>
+                
+                <div class="input-group">
+                    <label for="binaryInput">Binary Sequence (0s and 1s):</label>
+                    <input 
+                        type="text" 
+                        id="binaryInput" 
+                        placeholder="e.g., 10110010"
+                        maxlength="32"
+                        pattern="[01]*"
+                    >
+                    <span class="input-hint">Maximum 32 bits</span>
+                </div>
+
+                <div class="button-group">
+                    <button onclick="generateRandom(8)" class="btn btn-secondary">
+                        🎲 Random 8-bit
+                    </button>
+                    <button onclick="generateRandom(16)" class="btn btn-secondary">
+                        🎲 Random 16-bit
+                    </button>
+                    <button onclick="clearInput()" class="btn btn-secondary">
+                        🗑️ Clear
+                    </button>
+                </div>
+            </section>
+
+            <!-- Scheme Selection -->
+            <section class="scheme-section card">
+                <h2>Select Encoding Scheme</h2>
+                
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="showTab('single')">
+                        Single Scheme
+                    </button>
+                    <button class="tab-btn" onclick="showTab('compare')">
+                        Compare Schemes
+                    </button>
+                </div>
+
+                <!-- Single Scheme Mode -->
+                <div id="single-mode" class="tab-content active">
+                    <div class="scheme-grid">
+                        {% for key, info in schemes.items() %}
+                        <div class="scheme-card" onclick="selectScheme('{{ key }}')">
+                            <h3>{{ info.name }}</h3>
+                            <p class="scheme-desc">{{ info.description }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div id="selected-scheme" class="selected-scheme" style="display:none;">
+                        <p>Selected: <strong id="selected-scheme-name"></strong></p>
+                        <button onclick="visualize()" class="btn btn-primary">
+                            📊 Visualize Signal
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Compare Mode -->
+                <div id="compare-mode" class="tab-content">
+                    <p class="info-text">Select 2-4 schemes to compare:</p>
+                    
+                    <div class="checkbox-grid">
+                        {% for key, info in schemes.items() %}
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="compare-scheme" value="{{ key }}">
+                            <span>{{ info.name }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    
+                    <button onclick="compareSchemes()" class="btn btn-primary">
+                        📊 Compare Signals
+                    </button>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section" id="results-section" style="display:none;">
+                <div class="card">
+                    <div id="plot-container"></div>
+                    
+                    <div id="scheme-info" class="scheme-info"></div>
+                    
+                    <div class="action-buttons">
+                        <button onclick="downloadPlot()" class="btn btn-secondary" id="download-btn">
+                            💾 Download PNG
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Compare Results -->
+            <section class="compare-results" id="compare-results" style="display:none;">
+            </section>
+
+            <!-- Information Panel -->
+            <section class="info-panel card">
+                <h2>ℹ️ About Digital Signal Encoding</h2>
+                
+                <div class="info-content">
+                    <h3>Why Signal Encoding?</h3>
+                    <p>
+                        Digital signal encoding converts binary data into electrical signals for transmission
+                        over communication channels. Different schemes offer various trade-offs between:
+                    </p>
+                    <ul>
+                        <li><strong>Bandwidth efficiency:</strong> How much data can be transmitted</li>
+                        <li><strong>Self-clocking:</strong> Ability to recover timing from the signal</li>
+                        <li><strong>DC component:</strong> Average signal voltage (should be zero)</li>
+                        <li><strong>Error detection:</strong> Ability to detect transmission errors</li>
+                        <li><strong>Complexity:</strong> Implementation difficulty</li>
+                    </ul>
+
+                    <h3>Encoding Categories</h3>
+                    <div class="category-grid">
+                        <div class="category">
+                            <h4>Unipolar</h4>
+                            <p>Uses only one voltage level (and zero)</p>
+                        </div>
+                        <div class="category">
+                            <h4>Polar</h4>
+                            <p>Uses both positive and negative voltages</p>
+                        </div>
+                        <div class="category">
+                            <h4>Bipolar</h4>
+                            <p>Three levels: positive, zero, negative</p>
+                        </div>
+                        <div class="category">
+                            <h4>Manchester</h4>
+                            <p>Self-clocking with mid-bit transitions</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>
+                Signal Visualizer | Built with Flask & Plotly | 
+                Reference: <em>Data Communication and Networking by Behrouz A. Forouzan</em>
+            </p>
+        </footer>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loading" class="loading" style="display:none;">
+        <div class="spinner"></div>
+        <p>Generating signal...</p>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
